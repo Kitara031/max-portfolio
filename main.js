@@ -17,13 +17,17 @@
   // Page progress bar runs even with reduced motion: it is feedback, not decoration.
   gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.2 } });
 
+  // Marquee needs two copies of its words to loop seamlessly; done once, outside matchMedia, so a resize never doubles it again.
+  const inner = $('.marquee-in');
+  inner.append(...$$('span', inner).map((s) => s.cloneNode(true)));
+
   const mm = gsap.matchMedia();
   mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 861px)' }, (ctx) => {
     const { motion, wide } = ctx.conditions;
     if (!motion) return;
 
     // 1. Hero: lines rise out of their masks, then the growth line draws itself.
-    document.fonts.ready.then(() => {
+    document.fonts.ready.then(() => ctx.add(() => {
       const split = SplitText.create('.hero-title', { type: 'lines', mask: 'lines' });
       const trace = $('.hero-trace path');
       drawable(trace);
@@ -33,7 +37,8 @@
         .to(trace, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' }, 0.3);
       // Hero text drifts up slower than the page: a cheap depth cue.
       gsap.to('.hero-title', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    });
+      return () => split.revert();
+    }));
 
     // 2. Peak: the emotional high point, scrubbed by the reader's own scroll.
     const line = $('.chart-line');
@@ -77,11 +82,11 @@
 
     // 5. Signals and headings arrive as they enter.
     ScrollTrigger.batch('.story', { start: 'top 85%', once: true, onEnter: (els) => gsap.from(els, { y: 36, autoAlpha: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out' }) });
-    $$('.lean h2, .path h2, .signals h2').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%', once: true } }));
+    ScrollTrigger.batch('.work', { start: 'top 85%', once: true, onEnter: (els) => gsap.from(els, { y: 40, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: 'power3.out' }) });
+    $$('.lean h2, .build h2, .path h2, .signals h2').forEach((h) => gsap.from(h, { y: 40, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%', once: true } }));
 
     // 6. Toolkit marquee: loops forever, speeds up with scroll velocity, then settles back.
     const inner = $('.marquee-in');
-    inner.append(...$$('span', inner).map((s) => s.cloneNode(true)));
     const loop = gsap.to(inner, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
     ScrollTrigger.create({
       trigger: '.kit', start: 'top bottom', end: 'bottom top',
@@ -93,11 +98,12 @@
     });
 
     // 7. Contact: the last question rises like the first headline.
-    document.fonts.ready.then(() => {
+    document.fonts.ready.then(() => ctx.add(() => {
       const split = SplitText.create('.contact-title', { type: 'lines', mask: 'lines' });
       gsap.from(split.lines, { yPercent: 110, duration: 1.2, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.contact', start: 'top 70%', once: true } });
       ScrollTrigger.refresh();
-    });
+      return () => split.revert();
+    }));
 
     return () => { gsap.set('.chart-line', { clearProps: 'all' }); nums.forEach((n) => fmt(n, 1)); };
   });
