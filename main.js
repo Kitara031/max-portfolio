@@ -40,6 +40,13 @@
       return () => split.revert();
     }));
 
+    // Photos: the hero image opens like a curtain, then every photo drifts slower than the page.
+    gsap.fromTo('.hero-photo', { clipPath: 'inset(100% 0% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.5, ease: 'expo.inOut', delay: 0.15 });
+    gsap.from('.hero-img', { scale: 1.3, duration: 2.2, ease: 'expo.out', delay: 0.15 });
+    gsap.to('.hero-img', { yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.band img', { yPercent: -9 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.from('.band figcaption', { y: 24, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.band', start: 'top 55%', once: true } });
+
     // 2. Peak: the emotional high point, scrubbed by the reader's own scroll.
     const line = $('.chart-line');
     drawable(line);
@@ -54,7 +61,8 @@
         : { trigger: '.peak', start: 'top 65%', end: 'center 40%', scrub: 0.6 },
     });
     peak
-      .from('.peak-copy > *', { y: 30, autoAlpha: 0, stagger: 0.06, duration: 0.25 })
+      .fromTo('.peak-img', { scale: 1.18 }, { scale: 1, duration: 1.35, ease: 'none' }, 0)
+      .from('.peak-copy > *', { y: 30, autoAlpha: 0, stagger: 0.06, duration: 0.25 }, 0)
       .to(state, { p: 1, duration: 1, ease: 'power1.inOut', onUpdate: () => nums.forEach((n) => fmt(n, state.p)) }, 0.1)
       .to(line, { strokeDashoffset: 0, duration: 1, ease: 'power1.inOut' }, 0.1)
       .to('.occ-bar i', { scaleX: 1, duration: 1, ease: 'power1.inOut' }, 0.1)

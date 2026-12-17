@@ -153,3 +153,38 @@ section { padding: clamp(96px, 14vh, 160px) var(--pad); position: relative; }
   html { scroll-behavior: auto; }
   .scroll-cue i { animation: none; }
 }
+
+/* Photos (Unsplash, hot-linked as Unsplash asks) */
+.hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: end; justify-content: initial; }
+.hero-text { position: relative; z-index: 1; grid-column: 1; grid-row: 1; }
+.hero-title { font-size: clamp(64px, 10.4vw, 176px); }
+.hero-photo { grid-column: 2; grid-row: 1; align-self: stretch; margin-top: 72px; position: relative; overflow: hidden; border-radius: 22px; min-height: 420px; background: #2a2723; }
+.hero-photo img, .peak-bg img, .work-img, .band img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-img { position: absolute; inset: -8% 0; height: 116% !important; }
+.hero-photo figcaption { position: absolute; left: 16px; bottom: 14px; color: #f1ede4; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; align-content: end; }
+  .hero-photo { grid-column: 1; grid-row: 1; margin-top: 64px; min-height: 0; height: 34svh; }
+  .hero-text { grid-row: 2; }
+}
+
+.peak-pin { position: relative; }
+.peak-pin > :not(.peak-bg) { position: relative; z-index: 1; }
+.peak-bg { position: absolute; inset: 0 calc(var(--pad) * -1); overflow: hidden; z-index: 0; }
+.peak-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,17,16,.94) 0%, rgba(18,17,16,.78) 55%, rgba(18,17,16,.9) 100%); }
+.peak-bg img { opacity: .55; filter: grayscale(.35); }
+
+.work-lead a { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(20px, 3vw, 44px); }
+.work-lead a > :not(.work-img) { grid-column: 1; }
+.work-lead .work-img { grid-column: 2; grid-row: 1 / span 5; border-radius: 12px; min-height: 280px; }
+@media (max-width: 760px) {
+  .work-lead a { grid-template-columns: 1fr; }
+  .work-lead .work-img { grid-column: 1; grid-row: auto; order: -1; min-height: 0; height: 220px; }
+}
+
+.band { position: relative; height: 78svh; overflow: hidden; margin: 0; background: var(--night); }
+.band img { position: absolute; inset: -12% 0; height: 124%; }
+.band figcaption { position: absolute; left: var(--pad); bottom: 28px; color: #f1ede4; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+
+.credits { margin-top: 10px; color: #f6d6c7; text-transform: none; letter-spacing: 0.02em; font-size: 11px; }
+.credits a { color: inherit; }
